@@ -59,9 +59,12 @@ export function Layout() {
       </a>
 
       <div className="hidden bg-ink text-[13px] text-white/80 lg:block">
-        <Container className="flex justify-end gap-6 py-2">
+        <Container className="flex items-center justify-between gap-6 py-2">
+          <span className="flex items-center gap-2 font-semibold text-white"><span aria-hidden="true" className="pulse-dot h-2 w-2 rounded-full bg-hivis" />Replies to every enquiry within 4 business hours</span>
+          <span className="flex gap-6">
           <a href="mailto:info@sentinelifm.com" className="hover:text-white hover:underline">info@sentinelifm.com</a>
           <a href="tel:+919819301704" className="hover:text-white hover:underline">+91 98193 01704</a>
+          </span>
         </Container>
       </div>
 
@@ -123,6 +126,7 @@ export function Layout() {
             </span>
           </button>
         </Container>
+        <div aria-hidden="true" className="hazard h-[5px]" />
 
         {menuOpen && (
           <div id="mobile-menu" className="border-t-2 border-ink bg-mist lg:hidden">

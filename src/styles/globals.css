@@ -40,3 +40,19 @@ body {
 /* One orchestrated moment: the hero floor plan draws itself once. */
 @keyframes plan-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .plan-draw { stroke-dasharray: 1; stroke-dashoffset: 0; animation: plan-draw 1100ms cubic-bezier(.3,.7,.2,1) both; }
+
+/* Hero entrance: lines rise in one after another. */
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 700ms cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 110ms); }
+
+/* Hi-vis marker swipe behind a key word. */
+@keyframes swipe { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+.marker { background: linear-gradient(var(--color-hivis), var(--color-hivis)) no-repeat left / 100% 100%; animation: swipe 650ms 500ms cubic-bezier(.3,.7,.2,1) both; padding: 0 .12em; margin: 0 -.12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+/* Site-safety hazard tape and the scrolling status ticker. */
+.hazard { background: repeating-linear-gradient(-45deg, var(--color-hivis) 0 14px, var(--color-ink) 14px 28px); }
+@keyframes ticker { to { transform: translateX(-50%); } }
+.ticker-track { display: flex; width: max-content; animation: ticker 40s linear infinite; }
+.ticker:hover .ticker-track { animation-play-state: paused; }
+@keyframes pulse-dot { 50% { opacity: .35; } }
+.pulse-dot { animation: pulse-dot 1.6s ease-in-out infinite; }

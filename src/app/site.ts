@@ -4,4 +4,4 @@ export const SITE_NAME = "Sentinel IFM";
 
 // Registered name on the CIN, GST, PAN, MSME and GeM records. "Sentinel IFM" is the trading name.
 // Switch this to the new name once the Registrar of Companies name-change certificate is in hand.
-export const LEGAL_NAME = "SNSS Global Services Pvt. Ltd.";
+export const LEGAL_NAME = "Sentinel Security and Integrated Facility Management Solution Private Limited (formerly SNSS Global Services)";

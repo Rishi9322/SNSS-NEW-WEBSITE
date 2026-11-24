@@ -1,6 +1,6 @@
 # Sentinel IFM — Website
 
-Marketing site for **Sentinel IFM Pvt. Ltd.** (formerly SNSS Global Services), an integrated facilities management company serving Mumbai, Pune, Ahmedabad and Bhopal. React 18 + Vite + Tailwind CSS v4, deployed on Vercel.
+Marketing site for **Sentinel Security and Integrated Facility Management Solution Private Limited** (Sentinel IFM) (formerly SNSS Global Services), an integrated facilities management company serving Mumbai, Pune, Ahmedabad and Bhopal. React 18 + Vite + Tailwind CSS v4, deployed on Vercel.
 
 > Originally scaffolded from a Figma Make export: https://www.figma.com/design/zDWtGHJfHPtGkYFjZN3d0s/Build-responsive-single-page-website
 

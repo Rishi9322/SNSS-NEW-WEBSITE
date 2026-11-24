@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState, type CSSProperties } from "react";
 import { Link } from "react-router";
 import { SERVICES, PROOF_POINTS, CORP_VALUE_PROPS, TESTIMONIALS } from "../constants";
 import { useSEO } from "../hooks/useSEO";
 import { Btn, Code, Container, CtaBand, SectionTitle } from "../components/kit";
-import { CoveragePlan, ZONES } from "../components/CoveragePlan";
+import { ZONES } from "../components/CoveragePlan";
 import testimonialsImage from "../../assets/images/testimonials-image.webp";
+
+const Hero3D = lazy(() => import("../components/Hero3D")); // three.js loads after first paint
 
 const HOME_FAQS = [
   { q: "What services does Sentinel IFM provide?", a: "Sentinel provides six integrated facilities management services: housekeeping and janitorial, pantry management, electrical and technical maintenance, data entry and office support, payroll management and labour compliance, and contract staffing including drivers and security personnel." },
@@ -63,31 +65,56 @@ export function Home() {
       <section className="bg-concrete">
         <Container className="grid items-center gap-12 py-12 sm:py-16 lg:grid-cols-[1.2fr_0.8fr] lg:gap-14 lg:py-24">
           <div>
-            <h1 className="display text-[clamp(2.8rem,6.6vw,5rem)]">
-              Your facility runs.<br />Your team focuses.
+            <p className="rise inline-flex items-center gap-2 border-2 border-ink bg-white px-3 py-1 text-[13px] font-bold" style={{ "--i": 0 } as CSSProperties}>
+              <span aria-hidden="true" className="pulse-dot h-2 w-2 rounded-full bg-go" />
+              Teams on site today across 4 cities
+            </p>
+            <h1 className="display mt-6 text-[clamp(2.8rem,6.6vw,5rem)]">
+              <span className="rise block" style={{ "--i": 1 } as CSSProperties}>Your facility <span className="marker">runs.</span></span>
+              <span className="rise block" style={{ "--i": 2 } as CSSProperties}>Your team focuses.</span>
             </h1>
-            <p className="mt-7 max-w-[50ch] text-[18px] leading-relaxed text-steel">
+            <p className="rise mt-7 max-w-[50ch] text-[18px] leading-relaxed text-steel" style={{ "--i": 3 } as CSSProperties}>
               Sentinel takes staffing, compliance, and day-to-day coordination completely off your plate: one vendor, one point of contact, full accountability. No chasing. No gaps.
             </p>
-            <div className="mt-9 flex flex-wrap gap-3">
+            <div className="rise mt-9 flex flex-wrap gap-3" style={{ "--i": 4 } as CSSProperties}>
               <Btn to="/contact">Request a quote</Btn>
               <Btn to="/compliance" variant="ghost">View credentials</Btn>
             </div>
-            <p className="mt-9 max-w-[46ch] text-[15px] text-steel">
-              Serving corporate, government and institutional sites across 7+ states, from Mumbai, Pune, Ahmedabad and Bhopal, since 1999.
-            </p>
+            <dl className="rise mt-10 grid max-w-[34rem] grid-cols-3 border-2 border-ink bg-white" style={{ "--i": 5 } as CSSProperties}>
+              {[["1999", "Founded"], ["700+", "Staff"], ["7+", "States"]].map(([n, l], i) => (
+                <div key={l} className={`px-4 py-3 ${i ? "border-l-2 border-ink" : ""}`}>
+                  <dt className="text-[13px] font-semibold text-steel">{l}</dt>
+                  <dd className="display text-[1.7rem] leading-tight">{n}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
 
           <figure>
-            <div className="border-2 border-ink bg-white p-3 sm:p-4">
-              <CoveragePlan active={active} onActive={setActive} />
-            </div>
+            <Suspense fallback={<div className="aspect-[4/4.6] border-2 border-ink bg-ink sm:aspect-[5/4.4] lg:aspect-[4/4.4]" aria-hidden="true" />}>
+              <Hero3D active={active} onActive={setActive} />
+            </Suspense>
             <figcaption className="mt-3 text-[14px] text-steel">
               One floor, six services we run on it. Select a room to see what we do there.
             </figcaption>
           </figure>
         </Container>
       </section>
+
+      {/* Status ticker: promises, on a loop. Decorative duplicate is hidden from assistive tech. */}
+      <div className="ticker overflow-hidden border-y-2 border-ink bg-hivis text-ink" role="region" aria-label="Our service promises">
+        <div className="ticker-track py-3">
+          {[0, 1].map((copy) => (
+            <ul key={copy} aria-hidden={copy ? true : undefined} className="flex shrink-0 items-center">
+              {["Same-day replacement", "Salary by the 7th", "PF · ESIC · PT handled", "Background-verified staff", "48-hour deployment", "One contract, one SLA"].map((t) => (
+                <li key={t} className="display flex items-center whitespace-nowrap px-6 text-[15px] uppercase tracking-wide">
+                  {t}<span aria-hidden="true" className="ml-12 text-[10px]">◆</span>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
 
       {/* Directory */}
       <section className="bg-ink py-20 text-white lg:py-28">
