@@ -1,12 +1,15 @@
-import { lazy, Suspense, useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { SERVICES, PROOF_POINTS, CORP_VALUE_PROPS, TESTIMONIALS } from "../constants";
+import { SERVICES, PROOF_POINTS, CORP_VALUE_PROPS, TESTIMONIALS, INDUSTRIES_SERVED } from "../constants";
 import { useSEO } from "../hooks/useSEO";
-import { Btn, Code, Container, CtaBand, SectionTitle } from "../components/kit";
-import { ZONES } from "../components/CoveragePlan";
-import testimonialsImage from "../../assets/images/testimonials-image.webp";
+import { Btn, Container, CtaBand, CountUp, Ticker } from "../components/kit";
+import { QuoteEstimator } from "../components/QuoteEstimator";
+import { IndiaMap } from "../components/IndiaMap";
+import { PinnedServices } from "../components/PinnedServices";
+import { DeployTracker, ChapterRail } from "../components/Extras";
+import staffing from "../../assets/images/service-staffing.webp";
+import housekeeping from "../../assets/images/service-housekeeping.webp";
 
-const Hero3D = lazy(() => import("../components/Hero3D")); // three.js loads after first paint
 
 const HOME_FAQS = [
   { q: "What services does Sentinel IFM provide?", a: "Sentinel provides six integrated facilities management services: housekeeping and janitorial, pantry management, electrical and technical maintenance, data entry and office support, payroll management and labour compliance, and contract staffing including drivers and security personnel." },
@@ -28,9 +31,33 @@ const CITIES = [
   { name: "Bhopal", tag: "Branch office", addr: "Serving Bhopal and central India corporate clusters", hq: false, mapsLink: "https://maps.google.com/?q=Bhopal+Madhya+Pradesh+India" },
 ];
 
-export function Home() {
-  const [active, setActive] = useState<string | null>(null);
+// Drop a logo named <slug>.svg/.png/.webp/.jpg into src/assets/clients and it shows up automatically; tiles without one show the name.
+const LOGOS = import.meta.glob("../../assets/clients/*.{svg,png,webp,jpg,jpeg}", { eager: true, import: "default" }) as Record<string, string>;
+const logoFor = (slug: string) => Object.entries(LOGOS).find(([f]) => f.split("/").pop()!.replace(/\.\w+$/, "") === slug)?.[1];
+const CLIENTS = [
+  ["western-naval-command", "Western Naval Command"], ["indian-coast-guard", "Indian Coast Guard"], ["npcil", "NPCIL"],
+  ["mhada", "MHADA"], ["lic", "Life Insurance Corporation of India"], ["sbi", "State Bank of India"],
+  ["csir", "CSIR"], ["dmart", "D-Mart"], ["flyjac", "FLYJAC"], ["malabar-hill-club", "The Malabar Hill Club"],
+  ["oberoi-realty", "Oberoi Realty"], ["datamatics", "Datamatics"], ["times-group", "Bennett, Coleman & Co. (The Times Group)"],
+  ["ananta-landwise", "Ananta Landwise"], ["embio", "Embio"], ["idbi", "IDBI Bank"], ["sai", "Sports Authority of India"],
+  ["epfo", "EPFO"], ["new-india-assurance", "The New India Assurance"], ["sebi", "SEBI"], ["saint-gobain", "Saint-Gobain"],
+] as const;
 
+const CLIENT_GROUP: Record<string, string> = {
+  "western-naval-command": "gov", "indian-coast-guard": "gov", npcil: "gov", mhada: "gov", csir: "gov", sai: "gov", epfo: "gov", sebi: "gov",
+  lic: "fin", sbi: "fin", idbi: "fin", "new-india-assurance": "fin",
+};
+const GROUPS = [["all", "All"], ["gov", "Defence & government"], ["fin", "Banking & insurance"], ["corp", "Corporate"]] as const;
+
+const pad = (n: number) => String(n + 1).padStart(2, "0");
+
+const PRINCIPLES = [
+  { t: "One vendor", d: "Housekeeping, pantry, technical, data entry, payroll and staffing under one contract, one SLA and one account manager. You stop coordinating and start getting on with the business." },
+  { t: "Verified fit", d: "Every person arrives with an appointment letter, ID card, uniform, EPFO, ESIC and police verification. A same-day replacement comes from our own bench when someone is absent." },
+  { t: "Paid on the 7th", d: "Salaries reach staff by the 7th of every month. PF, ESIC, Professional Tax and MLWF are filed by us, so the compliance liability never lands on your desk." },
+];
+
+export function Home() {
   useSEO({
     title: "Sentinel IFM | Integrated Facilities Management — Mumbai, Pune, Ahmedabad, Bhopal",
     description: "Sentinel provides integrated facilities management — housekeeping, pantry, technical maintenance, payroll compliance, and staffing — for corporate India. ISO certified. 25+ years. 700+ staff.",
@@ -46,98 +73,195 @@ export function Home() {
     el.textContent = JSON.stringify({
       "@context": "https://schema.org",
       "@type": "FAQPage",
-      "mainEntity": HOME_FAQS.map(({ q, a }) => ({
-        "@type": "Question",
-        "name": q,
-        "acceptedAnswer": { "@type": "Answer", "text": a },
-      })),
+      "mainEntity": HOME_FAQS.map(({ q, a }) => ({ "@type": "Question", "name": q, "acceptedAnswer": { "@type": "Answer", "text": a } })),
     });
     document.head.appendChild(el);
     return () => { document.getElementById(id)?.remove(); };
   }, []);
 
+  const [group, setGroup] = useState<string>("all");
+  const shownClients = CLIENTS.filter(([slug]) => group === "all" || (CLIENT_GROUP[slug] ?? "corp") === group);
   const featured = TESTIMONIALS[0];
   const others = TESTIMONIALS.slice(1);
 
   return (
     <>
-      {/* Hero: the floor plan is the page's one memorable object. */}
-      <section className="bg-concrete">
-        <Container className="grid items-center gap-12 py-12 sm:py-16 lg:grid-cols-[1.2fr_0.8fr] lg:gap-14 lg:py-24">
+      <ChapterRail />
+      {/* 01 Hero: the headline alone on the first screen */}
+      <section id="top" data-label="Intro" data-enter className="relative flex min-h-[min(calc(100svh-68px),860px)] flex-col justify-between border-b border-ink lg:min-h-[min(calc(100svh-84px),860px)]">
+        <Container className="flex flex-wrap items-center justify-between gap-3 pt-6">
+          <ul className="mono flex flex-wrap gap-2 font-semibold">
+            <li className="enter-fade border border-ink px-3 py-1.5" style={{ "--d": "500ms" } as React.CSSProperties}>Facilities_management</li>
+            <li className="enter-fade border border-ink px-3 py-1.5" style={{ "--d": "600ms" } as React.CSSProperties}>Staffing_compliance</li>
+          </ul>
+          <p className="mono enter-fade flex items-center gap-2" style={{ "--d": "700ms" } as React.CSSProperties}><span aria-hidden="true" className="pulse-dot h-2 w-2 bg-shift" />Mumbai · Pune · Ahmedabad · Bhopal</p>
+        </Container>
+
+        <Container className="py-10">
+          <h1 className="display text-[clamp(2.8rem,7.4vw,8.6rem)] leading-[.9]">
+            <span className="line-mask" style={{ "--i": 0 } as React.CSSProperties}><span style={{ "--i": 0 } as React.CSSProperties}>We run the site.</span></span>
+            <span className="line-mask"><span style={{ "--i": 1 } as React.CSSProperties}>You run the <em>business.</em></span></span>
+          </h1>
+        </Container>
+
+        <Container className="enter-fade grid items-end gap-8 pb-8 lg:grid-cols-[1fr_auto]" style={{ "--d": "800ms" } as React.CSSProperties}>
           <div>
-            <p className="rise inline-flex items-center gap-2 border-2 border-ink bg-white px-3 py-1 text-[13px] font-bold" style={{ "--i": 0 } as CSSProperties}>
-              <span aria-hidden="true" className="pulse-dot h-2 w-2 rounded-full bg-go" />
-              Teams on site today across 4 cities
+            <p className="max-w-[48ch] text-[19px] leading-relaxed">
+              Integrated facilities management for corporate, government and institutional sites across 7+ states. Staffing, compliance and daily coordination off your plate, since 1999.
             </p>
-            <h1 className="display mt-6 text-[clamp(2.8rem,6.6vw,5rem)]">
-              <span className="rise block" style={{ "--i": 1 } as CSSProperties}>Your facility <span className="marker">runs.</span></span>
-              <span className="rise block" style={{ "--i": 2 } as CSSProperties}>Your team focuses.</span>
-            </h1>
-            <p className="rise mt-7 max-w-[50ch] text-[18px] leading-relaxed text-steel" style={{ "--i": 3 } as CSSProperties}>
-              Sentinel takes staffing, compliance, and day-to-day coordination completely off your plate: one vendor, one point of contact, full accountability. No chasing. No gaps.
-            </p>
-            <div className="rise mt-9 flex flex-wrap gap-3" style={{ "--i": 4 } as CSSProperties}>
-              <Btn to="/contact">Request a quote</Btn>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Btn to="/contact">Request a quote →</Btn>
               <Btn to="/compliance" variant="ghost">View credentials</Btn>
             </div>
-            <dl className="rise mt-10 grid max-w-[34rem] grid-cols-3 border-2 border-ink bg-white" style={{ "--i": 5 } as CSSProperties}>
-              {[["1999", "Founded"], ["700+", "Staff"], ["7+", "States"]].map(([n, l], i) => (
-                <div key={l} className={`px-4 py-3 ${i ? "border-l-2 border-ink" : ""}`}>
-                  <dt className="text-[13px] font-semibold text-steel">{l}</dt>
-                  <dd className="display text-[1.7rem] leading-tight">{n}</dd>
-                </div>
-              ))}
-            </dl>
           </div>
-
-          <figure>
-            <Suspense fallback={<div className="aspect-[4/4.6] border-2 border-ink bg-ink sm:aspect-[5/4.4] lg:aspect-[4/4.4]" aria-hidden="true" />}>
-              <Hero3D active={active} onActive={setActive} />
-            </Suspense>
-            <figcaption className="mt-3 text-[14px] text-steel">
-              One floor, six services we run on it. Select a room to see what we do there.
-            </figcaption>
-          </figure>
+          <p className="mono hidden items-center gap-3 text-steel lg:flex">Scroll down <span aria-hidden="true" className="bob">↓</span></p>
         </Container>
       </section>
 
-      {/* Status ticker: promises, on a loop. Decorative duplicate is hidden from assistive tech. */}
-      <div className="ticker overflow-hidden border-y-2 border-ink bg-hivis text-ink" role="region" aria-label="Our service promises">
-        <div className="ticker-track py-3">
-          {[0, 1].map((copy) => (
-            <ul key={copy} aria-hidden={copy ? true : undefined} className="flex shrink-0 items-center">
-              {["Same-day replacement", "Salary by the 7th", "PF · ESIC · PT handled", "Background-verified staff", "48-hour deployment", "One contract, one SLA"].map((t) => (
-                <li key={t} className="display flex items-center whitespace-nowrap px-6 text-[15px] uppercase tracking-wide">
-                  {t}<span aria-hidden="true" className="ml-12 text-[10px]">◆</span>
+      {/* 02 Intro + photograph */}
+      <section className="py-20 lg:py-32">
+        <Container className="grid gap-12 lg:grid-cols-[0.5fr_1.5fr] lg:gap-20">
+          <p className="mono">(01) Sentinel IFM</p>
+          <div>
+            <p data-words className="display max-w-[26ch] text-[clamp(1.8rem,3.6vw,3rem)] !font-bold !leading-[1.08] !tracking-[-0.025em]">
+              A facilities company that treats your site like its own. Six services, one team, one invoice, and a reply within four business hours.
+            </p>
+            <div data-clip className="zoom mt-12 border border-ink">
+              <img data-parallax=".12" src={housekeeping} alt="Sentinel housekeeping team cleaning an open-plan office" width={900} height={328} loading="lazy" decoding="async" className="aspect-[16/7] w-full object-cover" />
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* Scroll-driven outline lines */}
+      <section aria-hidden="true" className="overflow-hidden border-y border-ink py-8">
+        <div data-drift="-1" className="display outline-text w-max text-[clamp(4rem,12vw,11rem)] !leading-[.95]">Facilities ✦ Staffing ✦ Compliance ✦ Facilities ✦ Staffing ✦ Compliance</div>
+        <div data-drift="1" className="display w-max -translate-x-[40%] text-[clamp(4rem,12vw,11rem)] !leading-[.95] text-ink">Since 1999 ✦ 700+ people ✦ 7 states ✦ Since 1999 ✦ 700+ people ✦ 7 states</div>
+      </section>
+
+      {/* 03 We are: three principles */}
+      <section id="we-are" data-label="Principles" className="border-y border-ink bg-concrete py-20 lg:py-32">
+        <Container>
+          <p className="mono">(02) We are</p>
+          <ol className="mt-12 divide-y divide-ink border-y border-ink">
+            {PRINCIPLES.map((p, n) => (
+              <li key={p.t} data-rv className="grid gap-4 py-10 lg:grid-cols-[0.5fr_1.1fr_1.2fr] lg:gap-12 lg:py-14">
+                <span className="mono">({n + 1})</span>
+                <h2 data-rv className="display text-[clamp(2.4rem,5.6vw,5rem)]">{p.t}</h2>
+                <p className="max-w-[52ch] text-[17px] leading-relaxed text-ink/80 lg:pt-3">{p.d}</p>
+              </li>
+            ))}
+          </ol>
+        </Container>
+      </section>
+
+      {/* 04 Numbers: the page's dealt moment (count-up) */}
+      <section className="bg-ink py-20 text-white lg:py-28">
+        <Container>
+          <p className="mono text-white/60">(03) In numbers</p>
+          <div data-rv-group className="mt-12 grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-4">
+            {[PROOF_POINTS[0], PROOF_POINTS[2], PROOF_POINTS[4], PROOF_POINTS[1]].map((pt) => (
+              <div key={pt.label} data-rv className="border-t border-white/40 pt-5">
+                <div className="display text-[clamp(2.2rem,3.9vw,3.9rem)] text-hivis whitespace-nowrap"><CountUp value={pt.stat} /></div>
+                <p className="mt-3 max-w-[22ch] text-[15px] text-white/80">{pt.label}</p>
+              </div>
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      {/* 05 Services index */}
+      <section id="services" data-label="Services" className="py-20 lg:py-32">
+        <Container>
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <p className="mono mb-5">(04) What we do</p>
+              <h2 data-rv className="display max-w-[14ch] text-[clamp(2.4rem,6vw,5.4rem)]">Six services. One accountable partner.</h2>
+            </div>
+            <Btn to="/services" variant="ghost">All services →</Btn>
+          </div>
+          <ul data-rv-group className="mt-14 border-t border-ink lg:hidden">
+            {SERVICES.map((svc, n) => (
+              <li key={svc.id} data-rv className="svc-row border-b border-ink">
+                <Link to={`/services/${svc.slug}`} className="group block py-6 lg:py-8">
+                  <div className="grid items-baseline gap-x-8 gap-y-2 lg:grid-cols-[4rem_1.2fr_1fr_auto]">
+                    <span className="mono num">{pad(n)}</span>
+                    <h3 className="display text-[clamp(1.8rem,3.8vw,3.4rem)]"><span className="ul">{svc.title}</span></h3>
+                    <p className="max-w-[44ch] text-[16px] leading-relaxed text-steel">{svc.outcome}</p>
+                    <span aria-hidden="true" className="display hidden text-[2.4rem] transition-transform duration-300 group-hover:translate-x-2 lg:block">→</span>
+                  </div>
+                  {svc.image && (
+                    <div className="row-photo">
+                      <div>
+                        <div className="zoom mt-6 lg:ml-[calc(4rem+2rem)]">
+                          <img src={svc.image} alt="" loading="lazy" decoding="async" className="h-[150px] w-full object-cover object-center sm:h-[220px]" />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <PinnedServices />
+        </Container>
+      </section>
+
+      <Ticker />
+      <QuoteEstimator />
+      <DeployTracker />
+
+      {/* 06 Before / with Sentinel */}
+      <section className="py-20 lg:py-32">
+        <Container className="grid gap-12 lg:grid-cols-[0.5fr_1.5fr] lg:gap-20">
+          <p className="mono">(07) What changes</p>
+          <div>
+            <h2 data-rv className="display max-w-[16ch] text-[clamp(2.2rem,5vw,4.4rem)]">What changes when you hand it over.</h2>
+            <ul className="mt-12 border-t border-ink">
+              {CORP_VALUE_PROPS.map((row, i) => (
+                <li key={i} data-rv className="grid gap-3 border-b border-ink py-6 md:grid-cols-2 md:gap-10">
+                  <p className="text-[16px] leading-relaxed text-steel line-through decoration-1">{row.problem}</p>
+                  <p className="text-[17px] font-semibold leading-relaxed">{row.solution}</p>
                 </li>
               ))}
             </ul>
-          ))}
-        </div>
-      </div>
+          </div>
+        </Container>
+      </section>
 
-      {/* Directory */}
-      <section className="bg-ink py-20 text-white lg:py-28">
+      {/* 07 Industries: flat tag index */}
+      <section className="border-y border-ink bg-concrete py-16 lg:py-24">
         <Container>
-          <SectionTitle
-            light
-            title="Six services. One accountable partner."
-            intro="Each service is managed by the same team, under the same SLA, on the same invoice. That is the actual value."
-          />
-          <ul className="mt-14 border-b border-white/25">
-            {SERVICES.map((svc) => {
-              const code = ZONES.find((z) => z.slug === svc.slug)?.code ?? "";
+          <p className="mono">(08) Where we work</p>
+          <ul data-rv-group className="display mt-8 flex flex-wrap gap-x-5 gap-y-1 text-[clamp(1.3rem,2.5vw,2.3rem)] uppercase !tracking-[-0.02em]">
+            {INDUSTRIES_SERVED.map((t) => <li key={t} data-rv className="after:ml-5 after:text-hivis after:content-['✦'] last:after:content-none">{t}</li>)}
+          </ul>
+        </Container>
+      </section>
+
+      {/* Clients */}
+      <section id="clients" data-label="Clients" className="py-20 lg:py-28">
+        <Container>
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <p className="mono mb-5">(09) Clients</p>
+              <h2 data-rv className="display max-w-[16ch] text-[clamp(2.2rem,5vw,4.4rem)]">Trusted by defence, government and industry.</h2>
+            </div>
+            <p className="mono text-steel">{CLIENTS.length} organisations</p>
+          </div>
+          <div role="group" aria-label="Filter clients" className="mt-10 flex flex-wrap gap-2">
+            {GROUPS.map(([k, label]) => (
+              <button key={k} type="button" aria-pressed={group === k} onClick={() => setGroup(k)}
+                className={`mono min-h-[44px] border border-ink px-4 font-semibold transition-colors ${group === k ? "bg-hivis text-[#0C1220]" : "hover:bg-ink/5"}`}>{label}</button>
+            ))}
+          </div>
+          <ul className="mt-8 grid grid-cols-2 border-l border-t border-ink sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+            {shownClients.map(([slug, name]) => {
+              const logo = logoFor(slug);
               return (
-                <li key={svc.id} className="border-t border-white/25">
-                  <Link
-                    to={`/services/${svc.slug}`}
-                    className="group grid grid-cols-[auto_1fr] items-center gap-x-5 gap-y-2 py-6 transition-colors hover:bg-white/5 md:grid-cols-[auto_1.1fr_1.5fr_auto] md:gap-x-8"
-                  >
-                    <Code>{code}</Code>
-                    <span className="display text-[clamp(1.5rem,2.6vw,2.1rem)]">{svc.title}</span>
-                    <span className="col-span-2 text-[16px] leading-relaxed text-white/80 md:col-span-1">{svc.outcome}</span>
-                    <span className="col-span-2 text-[15px] font-bold text-hivis underline-offset-4 group-hover:underline md:col-span-1">View service</span>
-                  </Link>
+                <li key={slug} className="client-tile tile-in flex min-h-[150px] flex-col items-center justify-center gap-3 border-b border-r border-ink p-5 text-center">
+                  {logo && <img src={logo} alt="" loading="lazy" decoding="async" className="h-16 w-auto max-w-[80%] object-contain" />}
+                  <span className={logo ? "mono text-[11px] text-steel" : "display text-[1.15rem] !leading-[1.05]"}>{name}</span>
                 </li>
               );
             })}
@@ -145,123 +269,57 @@ export function Home() {
         </Container>
       </section>
 
-      {/* Before / with Sentinel */}
-      <section className="bg-white py-20 lg:py-28">
+      {/* 08 Testimonials */}
+      <section className="py-20 lg:py-32">
         <Container>
-          <SectionTitle
-            title="What changes when you hand it over."
-            intro="These are operational headaches facility managers and HR leads tell us about. The right-hand column is what Sentinel absorbs completely."
-          />
-          <div className="mt-12 border-2 border-ink">
-            <div className="hidden bg-ink text-[15px] font-bold text-white md:grid md:grid-cols-2">
-              <div className="px-6 py-3">What you deal with today</div>
-              <div className="bg-hivis px-6 py-3 text-ink">What you deal with with Sentinel</div>
-            </div>
-            <ul>
-              {CORP_VALUE_PROPS.map((row, i) => (
-                <li key={i} className="grid border-t-2 border-ink first:border-t-0 md:grid-cols-2 md:border-t md:border-ink/20 md:first:border-t-0">
-                  <div className="px-5 py-5 md:px-6">
-                    <span className="mb-1 block text-[13px] font-bold text-steel md:hidden">Today</span>
-                    <span className="text-[16px] leading-relaxed text-steel">{row.problem}</span>
-                  </div>
-                  <div className="bg-concrete px-5 py-5 md:border-l-2 md:border-ink md:px-6">
-                    <span className="mb-1 block text-[13px] font-bold text-steel md:hidden">With Sentinel</span>
-                    <span className="text-[16px] font-semibold leading-relaxed">{row.solution}</span>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </Container>
-      </section>
-
-      {/* Evidence ledger */}
-      <section className="bg-concrete py-20 lg:py-28">
-        <Container>
-          <SectionTitle title="Why clients stay, not just why they buy." />
-          <dl className="mt-12 border-b-2 border-ink">
-            {PROOF_POINTS.map((pt) => (
-              <div key={pt.label} className="grid gap-x-10 gap-y-2 border-t-2 border-ink py-7 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.6fr)] md:items-baseline">
-                <dt className="display text-[clamp(2.6rem,5.4vw,4.2rem)]">{pt.stat}</dt>
-                <dd>
-                  <span className="block text-[18px] font-bold">{pt.label}</span>
-                  <span className="mt-1 block max-w-[58ch] text-[16px] leading-relaxed text-steel">{pt.detail}</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </Container>
-      </section>
-
-      {/* Testimonials */}
-      <section className="bg-white py-20 lg:py-28">
-        <Container>
-          <SectionTitle title="Operational reliability you notice from the first week." />
-          <div className="mt-12 grid gap-12 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
-            <figure className="flex flex-col gap-6">
-              <div className="aspect-[16/9] overflow-hidden rounded-[10px] border-2 border-ink bg-concrete">
-                <img src={testimonialsImage} alt="Sentinel facility team at work" width={1124} height={629} loading="lazy" decoding="async" className="h-full w-full object-cover" />
-              </div>
-              <blockquote className="display text-[clamp(1.5rem,2.8vw,2.2rem)] !font-bold !leading-[1.15]" style={{ fontStretch: "92%" }}>
-                &ldquo;{featured.quote}&rdquo;
-              </blockquote>
-              <figcaption className="text-[15px]">
-                <span className="font-bold">{featured.author}</span>, {featured.role}, {featured.company}
-                {"tenure" in featured && <span className="text-steel"> (client for {(featured as { tenure: string }).tenure})</span>}
+          <p className="mono">(10) Testimonials</p>
+          <figure className="mt-10 grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
+            <div>
+              <blockquote className="display text-[clamp(1.7rem,3.4vw,3rem)] !font-bold !leading-[1.1] !tracking-[-0.025em]">&ldquo;{featured.quote}&rdquo;</blockquote>
+              <figcaption className="mono mt-8">
+                {featured.author} · {featured.role}, {featured.company}
               </figcaption>
-            </figure>
-            <div className="divide-y-2 divide-ink border-y-2 border-ink">
-              {others.map((t) => (
-                <figure key={t.author} className="py-8 first:pt-6">
-                  <blockquote className="text-[17px] leading-relaxed">&ldquo;{t.quote}&rdquo;</blockquote>
-                  <figcaption className="mt-4 text-[15px]">
-                    <span className="font-bold">{t.author}</span>, {t.role}, {t.company}
-                    {"tenure" in t && <span className="text-steel"> (client for {(t as { tenure: string }).tenure})</span>}
-                  </figcaption>
-                </figure>
-              ))}
             </div>
+            <div data-clip className="zoom self-start border border-ink">
+              <img data-parallax=".1" src={staffing} alt="Sentinel staff on deployment" width={900} height={600} loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover" />
+            </div>
+          </figure>
+          <div className="mt-16 grid gap-10 border-t border-ink pt-10 md:grid-cols-2">
+            {others.map((t) => (
+              <figure key={t.author} data-rv>
+                <blockquote className="text-[17px] leading-relaxed">&ldquo;{t.quote}&rdquo;</blockquote>
+                <figcaption className="mono mt-4 text-steel">{t.author} · {t.role}, {t.company}</figcaption>
+              </figure>
+            ))}
           </div>
         </Container>
       </section>
 
-      <CtaBand
-        title="Every enquiry gets a reply within 4 business hours."
-        text="A real person calls or WhatsApps you. No auto-responders."
-        primary={{ label: "Request a quote", to: "/contact" }}
-        secondary={{ label: "WhatsApp us", href: "https://wa.me/919819301704" }}
-      />
-
-      {/* Presence */}
-      <section className="bg-concrete py-20 lg:py-28">
+      {/* 09 Presence */}
+      <section id="offices" data-label="Offices" className="border-y border-ink bg-concrete py-20 lg:py-28">
         <Container>
           <div className="flex flex-wrap items-end justify-between gap-6">
-            <SectionTitle title="Four cities. Seven states." />
-            <Link to="/contact#locations" className="inline-flex min-h-[44px] items-center text-[15px] font-bold underline underline-offset-4 hover:bg-hivis">See offices on the map</Link>
+            <div>
+              <p className="mono mb-5">(11) Offices</p>
+              <h2 data-rv className="display text-[clamp(2.2rem,5vw,4.4rem)]">Four cities. Seven states.</h2>
+            </div>
+            <Link to="/contact#locations" className="mono inline-flex min-h-[44px] items-center font-bold"><span className="ul">See offices on the map →</span></Link>
           </div>
-          <ul className="mt-12 grid border-2 border-ink bg-white sm:grid-cols-2 lg:grid-cols-4">
-            {CITIES.map((c, i) => (
-              <li key={c.name} className={`flex flex-col p-6 ${i > 0 ? "border-t-2 border-ink" : ""} ${i === 1 ? "sm:border-t-0 sm:border-l-2" : ""} ${i === 2 ? "sm:border-l-0" : ""} ${i === 3 ? "sm:border-l-2" : ""} lg:border-t-0 ${i > 0 ? "lg:border-l-2" : ""} ${c.hq ? "bg-hivis" : ""}`}>
-                <span className="text-[14px] font-semibold">{c.tag}</span>
-                <span className="display mt-1 text-[2rem]">{c.name}</span>
-                <p className="mt-3 flex-1 text-[15px] leading-relaxed">{c.addr}</p>
-                <a href={c.mapsLink} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-[44px] items-center text-[15px] font-bold underline underline-offset-4">
-                  Open in Google Maps
-                </a>
-              </li>
-            ))}
-          </ul>
+          <div className="mt-14"><IndiaMap cities={CITIES} /></div>
         </Container>
       </section>
 
-      {/* FAQ: native details/summary, no JavaScript */}
-      <section className="bg-white py-20 lg:py-28">
+      {/* 10 FAQ: native details/summary */}
+      <section className="py-20 lg:py-32">
         <Container className="grid gap-12 lg:grid-cols-[0.8fr_1.4fr] lg:gap-20">
-          <SectionTitle title="What buyers ask us first." />
-          <div className="border-b-2 border-ink">
+          <div>
+            <p className="mono mb-5">(12) Questions</p>
+            <h2 data-rv className="display max-w-[12ch] text-[clamp(2.2rem,5vw,4.4rem)]">What buyers ask us first.</h2>
+          </div>
+          <div className="border-t border-ink">
             {HOME_FAQS.map((faq) => (
-              <details key={faq.q} className="group border-t-2 border-ink">
-                <summary className="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-6 py-4 text-[18px] font-bold [&::-webkit-details-marker]:hidden">
+              <details key={faq.q} className="group border-b border-ink">
+                <summary className="flex min-h-[68px] cursor-pointer list-none items-center justify-between gap-6 py-4 text-[18px] font-bold [&::-webkit-details-marker]:hidden">
                   {faq.q}
                   <span aria-hidden="true" className="display text-[2rem] leading-none transition-transform group-open:rotate-45">+</span>
                 </summary>
@@ -271,6 +329,13 @@ export function Home() {
           </div>
         </Container>
       </section>
+
+      <CtaBand
+        title="Tell us about your site."
+        text="A real person calls or WhatsApps you within 4 business hours. No auto-responders."
+        primary={{ label: "Request a quote", to: "/contact" }}
+        secondary={{ label: "WhatsApp us", href: "https://wa.me/919819301704" }}
+      />
     </>
   );
 }

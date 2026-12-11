@@ -78,6 +78,10 @@
 
     </head>
 
+    <script>
+      // Apply the saved (or system) theme before first paint so the page never flashes light.
+      try { var t = localStorage.getItem("theme"); if (t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark"); } catch (e) {}
+    </script>
     <body>
 
       <div id="root"></div>

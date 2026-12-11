@@ -1,15 +1,19 @@
 @import 'tailwindcss' source(none);
 @source '../**/*.{js,ts,jsx,tsx}';
 
-/* Sentinel design tokens — wayfinding / site-signage system.
-   hivis is a FILL colour only (always with ink text); never use it as text on light backgrounds. */
+/* Sentinel editorial system: warm paper, one ink, one signal yellow.
+   Token names are kept so every page inherits the redesign. hivis is a FILL colour (always with ink text). */
 @theme {
-  --color-ink: #0B2540;
-  --color-mist: #B8CBD8;
-  --color-concrete: #EEF2F5;
+  --color-ink: #0C1220;
+  --color-mist: #F3F1EA;      /* paper: header + footer-light */
+  --color-concrete: #E8E5DB;  /* paper, one step down */
   --color-hivis: #FFC20E;
-  --color-steel: #4A6075;
+  --color-steel: #5A5E66;
   --color-go: #167A5E;
-  --font-display: 'Archivo Variable', 'Archivo', 'Arial Narrow', Arial, sans-serif;
-  --font-sans: 'Public Sans Variable', 'Public Sans', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  --color-blue: #1F4FD8;
+  --color-shift: #1E9E6A;
+  --color-flag: #F26B1D;
+  --font-display: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+  --font-sans: 'Hanken Grotesk Variable', 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
 }

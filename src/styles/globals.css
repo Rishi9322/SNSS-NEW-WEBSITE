@@ -1,58 +1,137 @@
-html {
-  scroll-behavior: smooth;
-  -webkit-text-size-adjust: 100%;
-}
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { font-family: var(--font-sans); color: var(--color-ink); background: var(--color-mist); font-size: 17px; line-height: 1.6; text-rendering: optimizeLegibility; }
 
-body {
-  font-family: var(--font-sans);
-  color: var(--color-ink);
-  background: #fff;
-  font-size: 16px;
-  line-height: 1.6;
-  text-rendering: optimizeLegibility;
-}
+/* Headlines: Archivo, heavy, tight. */
+.display { font-family: var(--font-display); font-weight: 800; line-height: .96; letter-spacing: -0.035em; text-wrap: balance; }
+.display em, .display i { font-style: normal; background: var(--color-hivis); padding: 0 .08em; }
 
-/* Headlines are set in Archivo at a narrow width: signage proportions, tight leading. */
-.display {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-stretch: 82%;
-  line-height: 0.98;
-  letter-spacing: -0.012em;
-  text-wrap: balance;
-}
+/* Mono labels: the small uppercase voice (nav, tags, numbers). */
+.mono { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; line-height: 1.4; }
 
-/* Keyboard focus: yellow ring with an ink halo so it reads on light and dark surfaces. */
-:focus-visible {
-  outline: 3px solid var(--color-hivis);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 5px var(--color-ink);
-}
+:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--color-hivis); }
 :focus:not(:focus-visible) { outline: none; }
-
 ::selection { background: var(--color-hivis); color: var(--color-ink); }
 
+/* One shape language: square. Older pages still carry rounded utilities; flatten them here. */
+.rounded-\[3px\], .rounded-\[4px\], .rounded-\[10px\], .rounded-\[22px\], .rounded-full { border-radius: 0; }
+main :is(div,ul,dl,figure).border-2.border-ink { box-shadow: none; overflow: visible; }
+
+/* Inner-page header (kit PageHeader) */
+.ph-mark { color: transparent; -webkit-text-stroke: 1.5px rgb(12 18 32 / .1); letter-spacing: -0.04em; line-height: 1; }
+
+/* ---- Motion: hero entrance once, hover answers, marquee, one dealt moment (count-up). No scroll fades, no tilt. ---- */
+.marquee-track { animation: marquee 45s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+.pulse-dot { animation: pulse-dot 1.6s ease-in-out infinite; }
+@keyframes pulse-dot { 50% { opacity: .3; } }
+
+/* Hero lines rise out of a mask. */
+.line-mask { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
+.line-mask > span { display: block; }
+@keyframes rise { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes bob { 50% { transform: translateY(6px); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-enter] .line-mask > span { animation: rise 1s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 110ms + 150ms); }
+  [data-enter] .enter-fade { animation: fade-up .9s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d, 700ms); }
+  .bob { animation: bob 1.8s ease-in-out infinite; }
+
+  /* hover: cards lift 2px, photos zoom inside their frame, buttons step, underlines draw */
+  main a.lift, main article.lift { transition: transform .25s cubic-bezier(.2,.7,.2,1); }
+  main a.lift:hover, main article.lift:hover { transform: translateY(-2px); }
+  .zoom { overflow: hidden; }
+  .zoom > img { transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+  a:hover .zoom > img, .zoom:hover > img { transform: scale(1.03); }
+  .ul { background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size .3s cubic-bezier(.2,.7,.2,1); }
+  a:hover > .ul, a.ul:hover, button:hover > .ul { background-size: 100% 2px; }
+  main a.inline-flex:active, main button.inline-flex:active { transform: translateY(1px); }
+  footer a.slide { transition: transform .25s; }
+  footer a.slide:hover { transform: translateX(4px); }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .marquee-track, .pulse-dot, .bob { animation: none; }
 }
 
-/* One orchestrated moment: the hero floor plan draws itself once. */
-@keyframes plan-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-.plan-draw { stroke-dasharray: 1; stroke-dashoffset: 0; animation: plan-draw 1100ms cubic-bezier(.3,.7,.2,1) both; }
+/* Services index: a row opens its photograph on hover/focus; on touch the photo is always shown small. */
+.row-photo { display: grid; grid-template-rows: 1fr; }
+@media (hover: hover) {
+  .svc-row .row-photo { grid-template-rows: 0fr; transition: grid-template-rows .45s cubic-bezier(.2,.7,.2,1); }
+  .svc-row:hover .row-photo, .svc-row:focus-within .row-photo { grid-template-rows: 1fr; }
+}
+.row-photo > div { overflow: hidden; min-height: 0; }
 
-/* Hero entrance: lines rise in one after another. */
-@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-.rise { animation: rise 700ms cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 110ms); }
-
-/* Hi-vis marker swipe behind a key word. */
-@keyframes swipe { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
-.marker { background: linear-gradient(var(--color-hivis), var(--color-hivis)) no-repeat left / 100% 100%; animation: swipe 650ms 500ms cubic-bezier(.3,.7,.2,1) both; padding: 0 .12em; margin: 0 -.12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-
-/* Site-safety hazard tape and the scrolling status ticker. */
+/* Site-safety hazard tape: retained for the Labour Law Assist page */
 .hazard { background: repeating-linear-gradient(-45deg, var(--color-hivis) 0 14px, var(--color-ink) 14px 28px); }
-@keyframes ticker { to { transform: translateX(-50%); } }
-.ticker-track { display: flex; width: max-content; animation: ticker 40s linear infinite; }
-.ticker:hover .ticker-track { animation-play-state: paused; }
-@keyframes pulse-dot { 50% { opacity: .35; } }
-.pulse-dot { animation: pulse-dot 1.6s ease-in-out infinite; }
+
+/* ---- Scroll motion (see components/motion.ts). Only active under html.js-motion, so no JS / reduced motion = everything visible. ---- */
+#scroll-bar { position: fixed; inset: 0 0 auto 0; height: 4px; z-index: 150; transform-origin: 0 50%; transform: scaleX(0); background: var(--color-hivis); pointer-events: none; }
+.js-motion [data-rv] { opacity: 0; transform: translateY(36px); transition: opacity .9s cubic-bezier(.2,.8,.2,1), transform .9s cubic-bezier(.2,.8,.2,1); transition-delay: var(--d, 0ms); }
+.js-motion [data-rv].in { opacity: 1; transform: none; }
+.js-motion [data-clip] { clip-path: inset(0 100% 0 0); transition: clip-path 1.3s cubic-bezier(.7,0,.2,1); }
+.js-motion [data-clip].in { clip-path: inset(0 0 0 0); }
+.js-motion [data-rule] { transform: scaleX(0); transform-origin: 0 50%; transition: transform 1.2s cubic-bezier(.7,0,.2,1) var(--d, 0ms); }
+.js-motion [data-rule].in { transform: none; }
+[data-parallax] { will-change: transform; transform: scale(1.18); }
+[data-words] .w { transition: opacity .25s linear; }
+[data-drift] { will-change: transform; }
+
+/* Principles: the row in the middle of the screen lights up, the others dim. */
+.js-motion .dim-row { opacity: .28; transition: opacity .5s; }
+.js-motion .dim-row.in { opacity: 1; }
+
+/* Outline marquee that slides with the scroll */
+.outline-text { color: transparent; -webkit-text-stroke: 1.5px var(--color-ink); white-space: nowrap; }
+
+/* Client tiles and service numbers answer the pointer */
+.client-tile { transition: background-color .25s; }
+.client-tile:hover { background: var(--color-hivis); }
+.client-tile img { transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+.client-tile:hover img { transform: scale(1.06); }
+.svc-row .num { display: inline-block; transition: transform .3s; }
+.svc-row:hover .num { transform: translateX(8px); }
+
+/* ---- Dark mode: html.dark swaps the tokens. ink becomes the light text/line colour, mist/concrete the dark grounds. ---- */
+html { color-scheme: light; }
+html.dark {
+  color-scheme: dark;
+  --color-ink: #F1EFE8;
+  --color-mist: #0B1019;
+  --color-concrete: #141B28;
+  --color-steel: #A3A8B2;
+}
+/* Solid ink bands (numbers, CTA, footer, preloader) stay dark instead of turning light. */
+.dark .bg-ink { background-color: #04070C; }
+.dark .bg-white { background-color: #101722; }
+.dark .border-ink\/15, .dark .border-ink\/20 { border-color: rgb(241 239 232 / .2); }
+/* Yellow fills keep dark text everywhere. */
+.dark .bg-hivis, .dark .bg-hivis * { color: #0C1220; }
+.dark .hover\:bg-hivis:hover { color: #0C1220; }
+.dark .display em, .dark .display i { color: #0C1220; }
+.dark .hover\:bg-ink:hover { background-color: #F1EFE8; color: #0C1220; }
+.dark .ph-mark { -webkit-text-stroke-color: rgb(241 239 232 / .1); }
+.dark .outline-text { -webkit-text-stroke-color: #F1EFE8; }
+.dark .hazard { background: repeating-linear-gradient(-45deg, var(--color-hivis) 0 14px, #04070C 14px 28px); }
+/* The logo is navy on transparent, so it sits on a light plate in dark mode. */
+.dark .logo-plate { background: #F1EFE8; padding: 4px 8px; }
+.dark img { filter: brightness(.92); }
+.dark footer { border-top: 1px solid rgb(255 255 255 / .12); }
+@media (prefers-reduced-motion: no-preference) {
+  body, header, section, footer { transition: background-color .35s, color .35s, border-color .35s; }
+}
+
+/* Quote estimator range, map pins */
+.est-range { -webkit-appearance: none; appearance: none; height: 44px; background: transparent; cursor: ew-resize; }
+.est-range::-webkit-slider-runnable-track { height: 6px; background: var(--color-ink); opacity: .9; }
+.est-range::-moz-range-track { height: 6px; background: var(--color-ink); }
+.est-range::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 40px; margin-top: -17px; background: var(--color-hivis); border: 2px solid var(--color-ink); }
+.est-range::-moz-range-thumb { width: 22px; height: 38px; background: var(--color-hivis); border: 2px solid var(--color-ink); border-radius: 0; }
+@keyframes pin { 0% { transform: scale(.6); opacity: .6; } 100% { transform: scale(1.5); opacity: 0; } }
+.pin-pulse { transform-box: fill-box; transform-origin: center; animation: pin 2.4s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .pin-pulse { animation: none; } }
+.dark .est-range::-webkit-slider-runnable-track { background: var(--color-ink); }
+@keyframes tile-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.tile-in { animation: tile-in .45s cubic-bezier(.2,.8,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .tile-in { animation: none; } }

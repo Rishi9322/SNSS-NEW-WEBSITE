@@ -134,7 +134,7 @@ export function Contact() {
                 ))}
                 <div>
                   <label htmlFor="field-city" className={label}>City <span aria-hidden="true">*</span></label>
-                  <select id="field-city" name="city" required className={field}>
+                  <select id="field-city" name="city" required defaultValue={searchParams.get("city") ?? ""} className={field}>
                     <option value="">Select city</option>
                     {["Mumbai", "Pune", "Ahmedabad", "Bhopal", "Other"].map((c) => <option key={c}>{c}</option>)}
                   </select>
@@ -159,7 +159,7 @@ export function Contact() {
 
               <div className="mb-6">
                 <label htmlFor="field-message" className={label}>Message</label>
-                <textarea id="field-message" name="message" rows={4} placeholder="Briefly describe your facility, headcount, and specific requirements..." maxLength={1000} className={`${field} resize-y`} />
+                <textarea id="field-message" name="message" rows={4} defaultValue={searchParams.get("message") ?? ""} placeholder="Briefly describe your facility, headcount, and specific requirements..." maxLength={1000} className={`${field} resize-y`} />
               </div>
 
               <div className="hidden" aria-hidden="true"><input type="text" name="_honey" tabIndex={-1} autoComplete="off" /></div>
