@@ -6,3 +6,5 @@ dist
 
 # benchmark answer key must never be public
 benchmark/output/keys.hidden.jsonl
+
+.env*
